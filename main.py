@@ -6,6 +6,7 @@ from machine import Pin, PWM
 from time import sleep
 import dht
 
+# Luodaan led olio
 led=Pin("LED", Pin.OUT)
 
 from umqtt.simple import MQTTClient
@@ -26,12 +27,16 @@ while not wlan.isconnected():
 ip = wlan.ifconfig()[0]
 print("IP osoite:",ip)
 
+# Tehdään picosta HTTP palvelin
 addr = socket.getaddrinfo("0.0.0.0", 80)[0][-1]
 server = socket.socket()
 server.bind(addr)
 server.listen(1)
 
 print("HTTP palvelin toimii")
+
+# Tehdään silmukka, jossa nettisivulla olevaa "send temperature and humidity" (en tiedä toimiiko ääkköset)
+# nappia painamalla FoCarin DHT22 sensori mittaa lämpötilan & kosteuden ja julkaisee niistä MQTT viestin
 
 while True:
     # print("Odotetaan yhteyttä...")
@@ -55,7 +60,7 @@ while True:
 
         print("lämpötila:",temperatureA,"kosteus:",humidityB,"MQTT-viesti lähetetty.")
 
-
+# Luodaan nettisivun rakenne
     html = """
 <html>
  <body>
