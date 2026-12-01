@@ -56,17 +56,12 @@ while True:
         print("lämpötila:",temperatureA,"kosteus:",humidityB,"MQTT-viesti lähetetty.")
 
 
-    
-    elif "GET /stop" in request:
-        led.off()
-
     html = """
 <html>
  <body>
   <h1>Pico W</h1>
    <p>IP address: """ + ip + """</p>
      <p><a href="/send/temperature/and/humidity"><button>Send temperature and humidity</button></a></p>
-    <p><a href="/stop"><button>stop</button></a></p>
   </body>
 </html>
 """
