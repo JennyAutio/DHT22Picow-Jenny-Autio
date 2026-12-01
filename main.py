@@ -1,12 +1,13 @@
 import network
 import time
 import socket
+import machine
 from machine import Pin, PWM
 from time import sleep
 import dht
 
-
 led=Pin("LED", Pin.OUT)
+
 from umqtt.simple import MQTTClient
 
 # Yhdistetään Iphonen tukiasemaan
@@ -33,13 +34,14 @@ server.listen(1)
 print("HTTP palvelin toimii")
 
 while True:
-    print("Odotetaan yhteyttä...")
+    # print("Odotetaan yhteyttä...")
     conn, addr = server.accept()
     request = conn.recv(1024).decode()
 
+    
     if "GET /send/temperature/and/humidity" in request:
+        # print("edetään")
         led.on()
-        
         client=MQTTClient(b"picow","iot.research.hamk.fi",keepalive=60)
         client.connect()
 
@@ -51,29 +53,24 @@ while True:
         client.publish(b"HAMK/Fo/DHT22/1022073/lampotila", str(temperatureA))
         client.publish(b"HAMK/Fo/DHT22/1022073/kosteus", str(humidityB))
 
-        print(temperatureA)
-        print(humidityB)
+        print("lämpötila:",temperatureA,"kosteus:",humidityB,"MQTT-viesti lähetetty.")
 
-        print("MQTT-viesti lähetetty")
 
     
-    #elif "GET /send/temperature/and/humidity" in request:
-     #  led.off()
+    elif "GET /stop" in request:
+        led.off()
 
     html = """
 <html>
  <body>
   <h1>Pico W</h1>
    <p>IP address: """ + ip + """</p>
-    <p><a href="/send/temperature/and/humidity"><button>Send temperature and humidity</button></a></p>
+     <p><a href="/send/temperature/and/humidity"><button>Send temperature and humidity</button></a></p>
+    <p><a href="/stop"><button>stop</button></a></p>
   </body>
 </html>
 """
-
-
     conn.send("HTTP/1.1 200 OK\r\n")
     conn.send("Content-Type: text/html\r\n\r\n")
     conn.send(html)
     conn.close()
-
-
